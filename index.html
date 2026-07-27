@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>University Research Journals · Admin Panel</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', sans-serif;
+    }
+
+    body {
+      background: #f4f7fc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    .app-container {
+      max-width: 1300px;
+      width: 100%;
+      background: white;
+      border-radius: 2.5rem;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+      padding: 2rem 2.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #e9edf4;
+      padding-bottom: 1.5rem;
+    }
+
+    .logo h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(145deg, #1a2a6c, #2d4373);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: -0.5px;
+    }
+    .logo span {
+      font-weight: 400;
+      color: #4a5b7a;
+      font-size: 0.95rem;
+      display: block;
+      margin-top: 0.1rem;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 0.8rem;
+      align-items: center;
+    }
+    .nav-link {
+      padding: 0.5rem 1.2rem;
+      border-radius: 60px;
+      text-decoration: none;
+      font-weight: 500;
+      background: #eef2f9;
+      color: #1f2a44;
+      border: 1px solid #d0dae9;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+    .nav-link.active {
+      background: #1f2a44;
+      color: white;
+      border-color: #1f2a44;
+    }
+    .nav-link i {
+      font-size: 0.9rem;
+    }
+
+    .admin-badge {
+      background: #eef2f9;
+      padding: 0.4rem 1.2rem;
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-weight: 500;
+      color: #1f2a44;
+      border: 1px solid #d0dae9;
+      font-size: 0.9rem;
+    }
+    .admin-badge i {
+      color: #2d4373;
+    }
+
+    .page {
+      display: none;
+      animation: fade 0.2s ease;
+    }
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fade {
+      0% { opacity: 0.5; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Search bar */
+    .search-section {
+      display: flex;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .search-wrapper {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+    }
+    .search-wrapper i {
+      position: absolute;
+      left: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #8a9bb8;
+    }
+    .search-wrapper input {
+      width: 100%;
+      padding: 0.7rem 1rem 0.7rem 2.8rem;
+      border: 1px solid #d4deec;
+      border-radius: 60px;
+      font-size: 0.95rem;
+      background: white;
+      outline: none;
+      transition: 0.2s;
+    }
+    .search-wrapper input:focus {
+      border-color: #2d4373;
+      box-shadow: 0 0 0 3px rgba(45, 67, 115, 0.1);
+    }
+    .search-clear {
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #8a9bb8;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: 0.2rem 0.4rem;
+      border-radius: 50%;
+      display: none;
+    }
+    .search-clear:hover {
+      color: #1f2a44;
+      background: #eef2f9;
+    }
+    .search-clear.visible {
+      display: block;
+    }
+
+    .journals-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 0 0 1.2rem 0;
+    }
+    .journals-header h2 {
+      font-weight: 600;
+      color: #101b33;
+      font-size: 1.6rem;
+    }
+    .journals-header span {
+      color: #4b5f83;
+      font-weight: 500;
+    }
+
+    .journal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.8rem;
+    }
+
+    .journal-card {
+      background: white;
+      border-radius: 1.8rem;
+      padding: 1.5rem 1.5rem 1.8rem;
+      box-shadow: 0 8px 20px -8px rgba(0, 20, 40, 0.08);
+      border: 1px solid #eef3fc;
+      transition: 0.2s;
+      display: flex;
+      flex-direction: column;
+    }
+    .journal-card:hover {
+      border-color: #c7d6ec;
+      box-shadow: 0 12px 28px -12px rgba(26, 42, 108, 0.12);
+    }
+    .journal-card.hidden {
+      display: none;
+    }
+
+    .journal-title {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #121f3b;
+      margin-bottom: 0.3rem;
+      word-break: break-word;
+    }
+
+    .journal-author {
+      font-size: 0.9rem;
+      color: #2d4373;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .journal-author i {
+      font-size: 0.8rem;
+      color: #546a8a;
+    }
+
+    .journal-doc {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: #f0f5ff;
+      padding: 0.5rem 1rem;
+      border-radius: 60px;
+      margin: 0.8rem 0 1.2rem 0;
+      font-size: 0.9rem;
+      color: #1a2a6c;
+      font-weight: 500;
+      word-break: break-all;
+    }
+    .journal-doc i {
+      font-size: 1.2rem;
+      color: #2d4373;
+    }
+
+    .journal-actions {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: auto;
+      padding-top: 1rem;
+      border-top: 1px solid #eef3fc;
+      flex-wrap: wrap;
+    }
+
+    .journal-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: #546a8a;
+      flex: 1;
+    }
+    .journal-meta i {
+      margin-right: 0.3rem;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      padding: 0.3rem 0.8rem;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .action-btn.download {
+      background: #e4ebf7;
+      color: #1f2a44;
+    }
+    .action-btn.download:hover {
+      background: #d0dae9;
+    }
+    .action-btn.delete {
+      background: #fde9ec;
+      color: #b13a4b;
+    }
+    .action-btn.delete:hover {
+      background: #fcd5d9;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 0;
+      color: #6a7fa0;
+      grid-column: 1 / -1;
+    }
+    .no-results {
+      text-align: center;
+      padding: 2rem 0;
+      color: #6a7fa0;
+      grid-column: 1 / -1;
+      font-weight: 500;
+    }
+
+    .admin-panel {
+      background: #f8faff;
+      border-radius: 1.8rem;
+      padding: 1.8rem 2rem;
+      border: 1px solid #e6edf8;
+    }
+
+    .login-section {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+      background: #f1f6fe;
+      padding: 1.2rem 1.8rem;
+      border-radius: 1.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .login-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.8rem 1rem;
+      flex: 2;
+    }
+
+    .login-form input {
+      padding: 0.7rem 1.2rem;
+      border: 1px solid #d4deec;
+      border-radius: 60px;
+      font-size: 0.95rem;
+      background: white;
+      min-width: 150px;
+      flex: 1 0 130px;
+      outline: none;
+      transition: 0.2s;
+    }
+    .login-form input:focus {
+      border-color: #2d4373;
+      box-shadow: 0 0 0 3px rgba(45, 67, 115, 0.15);
+    }
+
+    .btn {
+      border: none;
+      background: #1f2a44;
+      color: white;
+      padding: 0.7rem 1.8rem;
+      border-radius: 60px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid transparent;
+    }
+    .btn:hover {
+      background: #142035;
+      transform: scale(0.97);
+    }
+    .btn-outline {
+      background: transparent;
+      color: #1f2a44;
+      border: 1px solid #bcc9dd;
+    }
+    .btn-outline:hover {
+      background: #eef2f9;
+      transform: none;
+    }
+    .btn-success {
+      background: #1f7b4d;
+    }
+    .btn-success:hover {
+      background: #14633b;
+    }
+    .btn-warning {
+      background: #b8860b;
+    }
+    .btn-warning:hover {
+      background: #9a7209;
+    }
+
+    .login-status {
+      font-size: 0.9rem;
+      color: #2d4373;
+      background: #e3eaf5;
+      padding: 0.4rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      white-space: nowrap;
+    }
+
+    .upload-panel {
+      background: #f1f6fe;
+      border-radius: 1.8rem;
+      padding: 1.8rem 2rem;
+      border-left: 5px solid #2d4373;
+      display: none;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 1.2rem 1.8rem;
+      margin-bottom: 1.5rem;
+    }
+    .upload-panel.active {
+      display: flex;
+    }
+
+    .upload-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      flex: 1 0 180px;
+    }
+    .upload-field label {
+      font-weight: 600;
+      font-size: 0.8rem;
+      letter-spacing: 0.3px;
+      color: #1f2a44;
+      text-transform: uppercase;
+    }
+    .upload-field input {
+      padding: 0.7rem 1rem;
+      border: 1px solid #ccd9ec;
+      border-radius: 40px;
+      background: white;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .upload-field input:focus {
+      border-color: #2d4373;
+      box-shadow: 0 0 0 3px rgba(45, 67, 115, 0.1);
+    }
+    .file-input-wrapper {
+      display: flex;
+      align-items: center;
+      background: white;
+      border-radius: 40px;
+      border: 1px solid #ccd9ec;
+      padding: 0.1rem 0.1rem 0.1rem 1rem;
+    }
+    .file-input-wrapper input[type="file"] {
+      border: none;
+      padding: 0.5rem 0;
+      flex: 1;
+      font-size: 0.85rem;
+    }
+    .file-input-wrapper input[type="file"]::file-selector-button {
+      background: #e4ebf7;
+      border: none;
+      padding: 0.4rem 1.2rem;
+      border-radius: 40px;
+      font-weight: 500;
+      color: #1f2a44;
+      margin-right: 0.8rem;
+      cursor: pointer;
+    }
+
+    .change-password-section {
+      background: #f8faff;
+      border-radius: 1.8rem;
+      padding: 1.5rem 1.8rem;
+      border: 1px solid #e6edf8;
+      margin-top: 1rem;
+    }
+    .change-password-section h3 {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #1f2a44;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .password-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.8rem 1rem;
+    }
+    .password-form input {
+      padding: 0.7rem 1.2rem;
+      border: 1px solid #d4deec;
+      border-radius: 60px;
+      font-size: 0.95rem;
+      background: white;
+      min-width: 160px;
+      flex: 1 0 140px;
+      outline: none;
+      transition: 0.2s;
+    }
+    .password-form input:focus {
+      border-color: #2d4373;
+      box-shadow: 0 0 0 3px rgba(45, 67, 115, 0.15);
+    }
+
+    .toast {
+      background: #142035;
+      color: white;
+      padding: 0.8rem 1.8rem;
+      border-radius: 60px;
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      font-weight: 500;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      opacity: 0;
+      transition: 0.2s;
+      pointer-events: none;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (max-width: 700px) {
+      .app-container { padding: 1.5rem; }
+      .login-form input { min-width: 120px; }
+      .header { flex-direction: column; align-items: stretch; }
+      .nav-links { justify-content: center; }
+      .journal-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <div class="header">
+    <div class="logo">
+      <h1><i class="fas fa-graduation-cap" style="color: #1f2a44; margin-right: 10px;"></i> UniResearch</h1>
+      <span>Faculty of Advanced Studies · Journal Repository</span>
+    </div>
+    <div class="nav-links">
+      <a class="nav-link active" data-page="public"><i class="fas fa-book-open"></i> Journals</a>
+      <a class="nav-link" data-page="admin"><i class="fas fa-user-shield"></i> Admin</a>
+      <span class="admin-badge" id="adminBadge"><i class="fas fa-shield-alt"></i> <span id="adminBadgeText">Guest</span></span>
+    </div>
+  </div>
+
+  <!-- PAGE: PUBLIC JOURNALS -->
+  <div id="pagePublic" class="page active">
+    <!-- Search Bar -->
+    <div class="search-section">
+      <div class="search-wrapper">
+        <i class="fas fa-search"></i>
+        <input type="text" id="searchInput" placeholder="Search by title..." autocomplete="off">
+        <button class="search-clear" id="searchClear" aria-label="Clear search">&times;</button>
+      </div>
+    </div>
+
+    <div class="journals-header">
+      <h2><i class="fas fa-scroll" style="color: #1f2a44; margin-right: 12px;"></i> Published Journals</h2>
+      <span id="journalCount">0 entries</span>
+    </div>
+    <div class="journal-grid" id="journalGrid">
+      <div class="empty-state"><i class="fas fa-book" style="font-size: 2.5rem; opacity: 0.3; display: block; margin-bottom: 1rem;"></i> No journals published yet.</div>
+    </div>
+  </div>
+
+  <!-- PAGE: ADMIN PANEL -->
+  <div id="pageAdmin" class="page">
+    <div class="admin-panel">
+      <div class="login-section" id="loginSection">
+        <div class="login-form" id="loginForm">
+          <input type="text" id="adminUser" placeholder="Username" value="admin">
+          <input type="password" id="adminPass" placeholder="Password" value="secure123">
+          <button class="btn" id="loginBtn"><i class="fas fa-key"></i> Login</button>
+          <button class="btn btn-outline" id="logoutBtn" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+        <div class="login-status" id="loginStatus">
+          <i class="fas fa-lock"></i> <span id="statusText">Not logged in</span>
+        </div>
+      </div>
+
+      <div class="upload-panel" id="uploadPanel">
+        <div class="upload-field">
+          <label><i class="fas fa-book-open"></i> Journal Title</label>
+          <input type="text" id="journalTitle" placeholder="e.g. Advances in Quantum Mechanics">
+        </div>
+        <div class="upload-field">
+          <label><i class="fas fa-user"></i> Author Name</label>
+          <input type="text" id="journalAuthor" placeholder="e.g. Dr. Jane Smith">
+        </div>
+        <div class="upload-field">
+          <label><i class="fas fa-file-pdf"></i> Upload Document</label>
+          <div class="file-input-wrapper">
+            <input type="file" id="journalFile" accept=".pdf,.doc,.docx,.txt">
+          </div>
+        </div>
+        <button class="btn btn-success" id="uploadBtn"><i class="fas fa-cloud-upload-alt"></i> Publish</button>
+      </div>
+
+      <!-- CHANGE PASSWORD SECTION -->
+      <div class="change-password-section">
+        <h3><i class="fas fa-key" style="color: #2d4373;"></i> Change Admin Password</h3>
+        <div class="password-form">
+          <input type="password" id="currentPass" placeholder="Current Password">
+          <input type="password" id="newPass" placeholder="New Password">
+          <input type="password" id="confirmPass" placeholder="Confirm New Password">
+          <button class="btn btn-warning" id="changePassBtn"><i class="fas fa-sync-alt"></i> Update Password</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"><i class="fas fa-check-circle" style="margin-right: 8px;"></i> <span id="toastMsg">Success</span></div>
+
+<script>
+  (function() {
+    "use strict";
+
+    // ---------- STATE ----------
+    let journals = [];
+    let isAdmin = false;
+    let adminCred = { username: 'admin', password: 'secure123' };
+    let searchQuery = '';
+
+    // ---------- DOM REFS ----------
+    const grid = document.getElementById('journalGrid');
+    const journalCount = document.getElementById('journalCount');
+    const pagePublic = document.getElementById('pagePublic');
+    const pageAdmin = document.getElementById('pageAdmin');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const adminBadgeText = document.getElementById('adminBadgeText');
+
+    const loginBtn = document.getElementById('loginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const adminUser = document.getElementById('adminUser');
+    const adminPass = document.getElementById('adminPass');
+    const statusText = document.getElementById('statusText');
+    const uploadPanel = document.getElementById('uploadPanel');
+    const journalTitle = document.getElementById('journalTitle');
+    const journalAuthor = document.getElementById('journalAuthor');
+    const journalFile = document.getElementById('journalFile');
+    const uploadBtn = document.getElementById('uploadBtn');
+
+    const currentPass = document.getElementById('currentPass');
+    const newPass = document.getElementById('newPass');
+    const confirmPass = document.getElementById('confirmPass');
+    const changePassBtn = document.getElementById('changePassBtn');
+
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+
+    const toast = document.getElementById('toast');
+    const toastMsg = document.getElementById('toastMsg');
+
+    // ---------- HELPERS ----------
+    function showToast(msg, isError = false) {
+      toastMsg.textContent = msg;
+      toast.style.background = isError ? '#b13a4b' : '#142035';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    function loadAdminCredentials() {
+      try {
+        const stored = localStorage.getItem('adminCred');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed.username && parsed.password) {
+            adminCred = parsed;
+          }
+        }
+      } catch (e) {}
+    }
+
+    function saveAdminCredentials() {
+      try {
+        localStorage.setItem('adminCred', JSON.stringify(adminCred));
+      } catch (e) {}
+    }
+
+    function downloadFile(journal) {
+      if (!journal.fileData) {
+        showToast('No file data available', true);
+        return;
+      }
+      try {
+        const link = document.createElement('a');
+        link.href = journal.fileData;
+        link.download = journal.fileName || 'document.pdf';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (e) {
+        showToast('Error downloading file', true);
+      }
+    }
+
+    function filterJournals() {
+      const query = searchQuery.toLowerCase().trim();
+      const cards = grid.querySelectorAll('.journal-card');
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const title = card.dataset.title?.toLowerCase() || '';
+        const matches = !query || title.includes(query);
+        card.classList.toggle('hidden', !matches);
+        if (matches) visibleCount++;
+      });
+
+      // Show/hide no results message
+      const noResults = grid.querySelector('.no-results');
+      if (visibleCount === 0 && cards.length > 0) {
+        if (!noResults) {
+          const msg = document.createElement('div');
+          msg.className = 'no-results';
+          msg.innerHTML = '<i class="fas fa-search" style="font-size: 1.5rem; display: block; margin-bottom: 0.5rem; opacity: 0.5;"></i> No journals match your search.';
+          grid.appendChild(msg);
+        }
+      } else if (noResults) {
+        noResults.remove();
+      }
+
+      // Update count display
+      const total = journals.length;
+      journalCount.textContent = visibleCount + ' of ' + total + ' entries';
+    }
+
+    function renderJournals() {
+      grid.innerHTML = '';
+      if (journals.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><i class="fas fa-book" style="font-size: 2.5rem; opacity: 0.3; display: block; margin-bottom: 1rem;"></i> No journals published yet.</div>`;
+        journalCount.textContent = '0 entries';
+        return;
+      }
+
+      journals.forEach((journal, index) => {
+        const card = document.createElement('div');
+        card.className = 'journal-card';
+        card.dataset.title = journal.title || '';
+
+        const titleDiv = document.createElement('div');
+        titleDiv.className = 'journal-title';
+        titleDiv.textContent = journal.title || 'Untitled Journal';
+
+        const authorDiv = document.createElement('div');
+        authorDiv.className = 'journal-author';
+        authorDiv.innerHTML = `<i class="fas fa-user-edit"></i> ${journal.author || 'Anonymous'}`;
+
+        const docDiv = document.createElement('div');
+        docDiv.className = 'journal-doc';
+        docDiv.innerHTML = `<i class="fas fa-file-alt"></i> ${journal.fileName || 'document'}`;
+
+        const actionsDiv = document.createElement('div');
+        actionsDiv.className = 'journal-actions';
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'journal-meta';
+        const dateSpan = document.createElement('span');
+        dateSpan.innerHTML = `<i class="far fa-calendar-alt"></i> ${new Date().toLocaleDateString()}`;
+        metaDiv.appendChild(dateSpan);
+        actionsDiv.appendChild(metaDiv);
+
+        const downloadBtn = document.createElement('button');
+        downloadBtn.className = 'action-btn download';
+        downloadBtn.innerHTML = '<i class="fas fa-download"></i> Download';
+        downloadBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          downloadFile(journal);
+        });
+        actionsDiv.appendChild(downloadBtn);
+
+        if (isAdmin) {
+          const delBtn = document.createElement('button');
+          delBtn.className = 'action-btn delete';
+          delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            deleteJournal(index);
+          });
+          actionsDiv.appendChild(delBtn);
+        }
+
+        card.appendChild(titleDiv);
+        card.appendChild(authorDiv);
+        card.appendChild(docDiv);
+        card.appendChild(actionsDiv);
+        grid.appendChild(card);
+      });
+
+      // Apply search filter
+      filterJournals();
+    }
+
+    function deleteJournal(index) {
+      if (!isAdmin) {
+        showToast('Admin access required', true);
+        return;
+      }
+      if (index >= 0 && index < journals.length) {
+        journals.splice(index, 1);
+        saveToLocalStorage();
+        renderJournals();
+        showToast('Journal removed');
+      }
+    }
+
+    function saveToLocalStorage() {
+      try { localStorage.setItem('uniJournals', JSON.stringify(journals)); } catch (e) {}
+    }
+    function loadFromLocalStorage() {
+      try {
+        const stored = localStorage.getItem('uniJournals');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) journals = parsed;
+        }
+      } catch (e) {}
+    }
+
+    // ---------- SEARCH ----------
+    function handleSearch() {
+      searchQuery = searchInput.value;
+      searchClear.classList.toggle('visible', searchQuery.length > 0);
+      filterJournals();
+    }
+
+    function clearSearch() {
+      searchInput.value = '';
+      searchQuery = '';
+      searchClear.classList.remove('visible');
+      filterJournals();
+      searchInput.focus();
+    }
+
+    // ---------- ADMIN LOGIN/LOGOUT ----------
+    function loginAdmin() {
+      const user = adminUser.value.trim();
+      const pass = adminPass.value.trim();
+      if (user === adminCred.username && pass === adminCred.password) {
+        isAdmin = true;
+        statusText.textContent = 'Admin logged in';
+        document.getElementById('loginStatus').style.background = '#d4e2d4';
+        loginBtn.style.display = 'none';
+        logoutBtn.style.display = 'inline-flex';
+        uploadPanel.classList.add('active');
+        adminBadgeText.textContent = 'Admin';
+        showToast('Admin access granted');
+        renderJournals();
+        adminPass.value = '';
+      } else {
+        showToast('Invalid credentials', true);
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      statusText.textContent = 'Not logged in';
+      document.getElementById('loginStatus').style.background = '#e3eaf5';
+      loginBtn.style.display = 'inline-flex';
+      logoutBtn.style.display = 'none';
+      uploadPanel.classList.remove('active');
+      adminBadgeText.textContent = 'Guest';
+      renderJournals();
+      showToast('Logged out');
+      adminPass.value = '';
+      currentPass.value = '';
+      newPass.value = '';
+      confirmPass.value = '';
+    }
+
+    // ---------- CHANGE PASSWORD ----------
+    function changePassword() {
+      const current = currentPass.value.trim();
+      const newPwd = newPass.value.trim();
+      const confirm = confirmPass.value.trim();
+
+      if (!current || !newPwd || !confirm) {
+        showToast('Please fill in all fields', true);
+        return;
+      }
+
+      if (current !== adminCred.password) {
+        showToast('Current password is incorrect', true);
+        return;
+      }
+
+      if (newPwd.length < 4) {
+        showToast('New password must be at least 4 characters', true);
+        return;
+      }
+
+      if (newPwd !== confirm) {
+        showToast('New passwords do not match', true);
+        return;
+      }
+
+      adminCred.password = newPwd;
+      saveAdminCredentials();
+      showToast('Password updated successfully!');
+
+      currentPass.value = '';
+      newPass.value = '';
+      confirmPass.value = '';
+
+      if (isAdmin) {
+        adminPass.placeholder = 'New password set';
+      }
+    }
+
+    // ---------- UPLOAD JOURNAL ----------
+    function uploadJournal() {
+      if (!isAdmin) {
+        showToast('Please login as admin first', true);
+        return;
+      }
+      const title = journalTitle.value.trim() || 'Untitled';
+      const author = journalAuthor.value.trim() || 'Anonymous';
+      const fileInput = journalFile;
+      if (!fileInput.files || fileInput.files.length === 0) {
+        showToast('Please select a document', true);
+        return;
+      }
+      const file = fileInput.files[0];
+      const fileName = file.name;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const fileData = e.target.result;
+          const newJournal = {
+            id: Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+            title: title,
+            author: author,
+            fileName: fileName,
+            fileData: fileData
+          };
+          journals.push(newJournal);
+          saveToLocalStorage();
+          renderJournals();
+          journalTitle.value = '';
+          journalAuthor.value = '';
+          fileInput.value = '';
+          showToast(`"${title}" published successfully`);
+        } catch (err) {
+          showToast('Error reading file', true);
+        }
+      };
+      reader.onerror = () => showToast('File read error', true);
+      reader.readAsDataURL(file);
+    }
+
+    // ---------- NAVIGATION ----------
+    function switchPage(pageId) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page' + pageId.charAt(0).toUpperCase() + pageId.slice(1)).classList.add('active');
+      navLinks.forEach(link => {
+        link.classList.toggle('active', link.dataset.page === pageId);
+      });
+    }
+
+    navLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        switchPage(link.dataset.page);
+      });
+    });
+
+    // ---------- EVENT LISTENERS ----------
+    loginBtn.addEventListener('click', loginAdmin);
+    logoutBtn.addEventListener('click', logoutAdmin);
+    uploadBtn.addEventListener('click', uploadJournal);
+    changePassBtn.addEventListener('click', changePassword);
+
+    // Search events
+    searchInput.addEventListener('input', handleSearch);
+    searchClear.addEventListener('click', clearSearch);
+
+    [adminUser, adminPass].forEach(field => {
+      field.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') loginAdmin();
+      });
+    });
+    [journalTitle, journalAuthor].forEach(field => {
+      field.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') uploadJournal();
+      });
+    });
+    [currentPass, newPass, confirmPass].forEach(field => {
+      field.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') changePassword();
+      });
+    });
+
+    // ---------- INIT ----------
+    loadAdminCredentials();
+    loadFromLocalStorage();
+
+    adminPass.placeholder = 'Enter password';
+
+    isAdmin = false;
+    statusText.textContent = 'Not logged in';
+    loginBtn.style.display = 'inline-flex';
+    logoutBtn.style.display = 'none';
+    uploadPanel.classList.remove('active');
+    adminBadgeText.textContent = 'Guest';
+    renderJournals();
+    switchPage('public');
+
+    console.log('🔍 University Research Journal · Search bar added');
+  })();
+</script>
+</body>
+</html>
